@@ -25,6 +25,7 @@ it("sends the resume inside its delimiters and returns the model's structured an
   expect(String(url)).toContain("gemini-3.5-flash-lite");
   const body = String(init?.body);
   expect(JSON.parse(body).generationConfig.responseMimeType).toBe("application/json");
+  expect(body).toContain(`Tanggal hari ini: ${new Date().toISOString().slice(0, 10)}`);
   expect(JSON.parse(body).contents[0].parts[0].text.match(/<\/candidate_cv>/g)).toHaveLength(1);
 });
 
