@@ -1,0 +1,42 @@
+import { z } from "zod";
+
+const optional = z.string().trim().min(1).optional().or(z.literal("").transform(() => undefined));
+
+const schema = z.object({
+  NEXT_PUBLIC_SUPABASE_URL: z.url(),
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1),
+  DATABASE_URL: z.string().min(1),
+  APP_URL: optional,
+  DEMO_PASSWORD: optional,
+  CRON_SECRET: optional,
+  // Optional services. Without them the app still runs, with the fallback described in the README.
+  GEMINI_API_KEY: optional,
+  AI_GATEWAY_API_KEY: optional,
+  AI_MODEL: z.string().trim().min(1).default("gemini-2.5-flash"),
+  RESEND_API_KEY: optional,
+  EMAIL_FROM: optional,
+  QSTASH_TOKEN: optional,
+  QSTASH_URL: optional,
+  QSTASH_CURRENT_SIGNING_KEY: optional,
+  QSTASH_NEXT_SIGNING_KEY: optional,
+});
+
+export type Env = z.infer<typeof schema>;
+let cached: Env | undefined;
+
+/** Read on first use, not at import, so `next build` needs no secrets. */
+export function env(): Env {
+  if (cached) return cached;
+  const result = schema.safeParse(process.env);
+  if (!result.success) {
+    throw new Error(`Missing or invalid environment variables: ${result.error.issues.map((i) => i.path.join(".")).join(", ")}`);
+  }
+  return (cached = result.data);
+}
+
+/** Never built from the Host header: an attacker could point emailed links at their own site. */
+export function appUrl(path = ""): string {
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  const base = env().APP_URL ?? (vercel ? `https://${vercel}` : "http://localhost:3000");
+  return base.replace(/\/$/, "") + path;
+}

@@ -1,0 +1,32 @@
+@import "tailwindcss";
+@import "@fontsource-variable/onest";
+
+@theme {
+  --font-sans: "Onest Variable", system-ui, sans-serif;
+  --color-ink: #231a2e;
+  --color-muted: #675e73;
+  --color-line: #ddd8e4;
+  --color-mist: #f5f3f8;
+  --color-paper: #ffffff;
+  --color-brand: #a3154f;
+  --color-brand-dark: #7f0f3d;
+  --color-brand-soft: #fbe9f0;
+  --color-pass: #0f766e;
+  --color-pass-soft: #ddf3f0;
+  --color-warn: #8a5200;
+  --color-warn-soft: #fff1d6;
+}
+
+@layer base {
+  * { border-color: var(--color-line); }
+  html { scroll-behavior: smooth; }
+  body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  table, [role="timer"] { font-variant-numeric: tabular-nums; }
+  h1, h2, h3 { text-wrap: balance; letter-spacing: -0.015em; }
+  p, li, dd { text-wrap: pretty; }
+  button:not(:disabled), [role="button"], summary, select { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-brand); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  }
+}
