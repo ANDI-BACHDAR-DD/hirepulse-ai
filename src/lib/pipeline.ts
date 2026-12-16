@@ -6,11 +6,11 @@ import { sendInvite } from "./email";
 import { appUrl } from "./env";
 import { loadExchanges } from "./interview/exchanges";
 import { issueInvite } from "./invites";
+import { MAX_ATTEMPTS } from "./limits";
 import { log } from "./log";
 import { readPdfText, UnreadablePdfError } from "./pdf";
 import { supabaseAnonymous } from "./supabase/anonymous";
 
-export const MAX_ATTEMPTS = 3;
 const LOCK_MS = 3 * 60_000;
 
 async function downloadResume(path: string): Promise<Uint8Array> {

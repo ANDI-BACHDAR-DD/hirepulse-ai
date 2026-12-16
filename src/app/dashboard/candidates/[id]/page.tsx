@@ -5,6 +5,7 @@ import { z } from "zod";
 import { CandidateActions, LiveStatus } from "@/components/dashboard/candidate-actions";
 import { engineLabel, StatusBadge, verdictLabels } from "@/components/status";
 import { requireWorkspace } from "@/lib/auth";
+import { MAX_ATTEMPTS } from "@/lib/limits";
 import { getCandidate } from "@/lib/queries";
 import { formatDateTime, formatDuration } from "@/lib/utils";
 
@@ -30,7 +31,10 @@ export default async function CandidatePage({ params }: PageProps<"/dashboard/ca
   const cv = a.aiCvAnalysis;
   const verdict = interview?.aiFinalVerdict;
   const pastes = interview?.integrityLogs.filter((e) => e.type === "large_paste") ?? [];
-  const waiting = a.status === "SCREENING" || Boolean(interview?.completedAt && interview.finalScore === null);
+  const unscored = Boolean(interview?.completedAt && interview.finalScore === null);
+  // The background job has used its attempts, so waiting longer will not help.
+  const stalled = unscored && interview!.attempts >= MAX_ATTEMPTS;
+  const waiting = a.status === "SCREENING" || (unscored && !stalled);
 
   return (
     <div className="space-y-8">
@@ -46,9 +50,10 @@ export default async function CandidatePage({ params }: PageProps<"/dashboard/ca
         </div>
         <CandidateActions
           id={a.id} status={a.status} shortlisted={a.shortlisted} started={Boolean(interview?.startedAt)}
-          canRetry={waiting || (a.status === "NEEDS_REVIEW" && Boolean(a.processingError && a.cvStoragePath))}
+          canRetry={waiting || stalled || (a.status === "NEEDS_REVIEW" && Boolean(a.processingError && a.cvStoragePath))}
         />
         {waiting && <LiveStatus id={a.id} status={a.status} finalScore={interview?.finalScore ?? null} />}
+        {stalled && <p className="rounded-lg bg-warn-soft px-4 py-3 text-warn">Layanan AI belum bisa menilai wawancara ini. Semua jawaban tersimpan di bawah. Tekan Nilai ulang untuk mencoba lagi.</p>}
         {a.processingError && <p className="rounded-lg bg-warn-soft px-4 py-3 text-warn">{a.processingError}</p>}
         {a.inviteEmail === "FAILED" && <p className="rounded-lg bg-warn-soft px-4 py-3 text-warn">Email undangan gagal terkirim. Buat tautan wawancara lalu kirim sendiri ke kandidat.</p>}
       </header>
@@ -83,7 +88,7 @@ export default async function CandidatePage({ params }: PageProps<"/dashboard/ca
                   <div className="grid gap-5 sm:grid-cols-2"><Points title="Kekuatan" items={verdict.technical_strengths} /><Points title="Perlu diperkuat" items={verdict.areas_for_improvement} /></div>
                   <p className="text-sm text-muted">{engineLabel(verdict.engine)}.</p>
                 </>
-              ) : <p className="text-muted">{interview.completedAt ? "Jawaban sudah masuk dan menunggu dinilai." : interview.startedAt ? `Kandidat sedang di pertanyaan ${interview.currentQuestion} dari 5.` : interview.expiresAt < new Date() ? "Tautan wawancara kedaluwarsa sebelum dibuka." : `Menunggu kandidat. Tautan berlaku sampai ${formatDateTime(interview.expiresAt)}.`}</p>}
+              ) : <p className="text-muted">{interview.completedAt ? "Jawaban sudah masuk, tetapi belum punya skor." : interview.startedAt ? `Kandidat sedang di pertanyaan ${interview.currentQuestion} dari 5.` : interview.expiresAt < new Date() ? "Tautan wawancara kedaluwarsa sebelum dibuka." : `Menunggu kandidat. Tautan berlaku sampai ${formatDateTime(interview.expiresAt)}.`}</p>}
               {transcript.length > 0 && (
                 <ol className="space-y-6">
                   {transcript.map((t) => (

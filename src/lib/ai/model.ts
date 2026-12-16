@@ -6,7 +6,8 @@ import { env } from "@/lib/env";
 /**
  * Two ways to reach a model:
  * 1. GEMINI_API_KEY, straight to Google.
- * 2. Vercel AI Gateway. On Vercel it signs in with the deployment's own OIDC token, so no key is stored.
+ * 2. Vercel AI Gateway. On Vercel it signs in with the deployment's own OIDC token, so no key is stored,
+ *    but Vercel only activates the free credit once a card is on the account.
  */
 function pickModel(): { model: LanguageModel; engine: string } | null {
   const { GEMINI_API_KEY, AI_GATEWAY_API_KEY, AI_MODEL } = env();

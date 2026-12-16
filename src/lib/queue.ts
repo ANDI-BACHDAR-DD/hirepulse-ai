@@ -2,9 +2,9 @@ import { Client, Receiver } from "@upstash/qstash";
 import { after } from "next/server";
 import { z } from "zod";
 import { appUrl, env } from "./env";
-import { AiUnavailableError } from "./ai/model";
+import { MAX_ATTEMPTS } from "./limits";
 import { log } from "./log";
-import { evaluateCompletedInterview, MAX_ATTEMPTS, screenApplication } from "./pipeline";
+import { evaluateCompletedInterview, screenApplication } from "./pipeline";
 
 export const jobSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("cv.screen"), id: z.uuid() }),
@@ -21,7 +21,6 @@ async function runWithRetries(job: Job) {
       return;
     } catch (error) {
       log("warn", "job.failed", { ...job, attempt, error });
-      if (error instanceof AiUnavailableError) return;
       if (attempt < MAX_ATTEMPTS) await new Promise((r) => setTimeout(r, 1500 * attempt));
     }
   }

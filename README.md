@@ -2,7 +2,7 @@
 
 A multi-tenant applicant tracking system. Candidates apply with a PDF, a background worker scores the resume against the job, and qualified candidates get a private link to a timed, written technical interview. HR reads the results and decides.
 
-**Live demo:** LIVE_URL (press **Coba demo tanpa daftar**, no account needed)
+**Live demo:** https://hirepulse-ai-orpin.vercel.app (press **Coba demo tanpa daftar**, no account needed)
 
 ![Dashboard](docs/dashboard.png)
 
@@ -82,7 +82,7 @@ stateDiagram-v2
 
 | Missing | Behaviour |
 | --- | --- |
-| AI key | On Vercel the app uses AI Gateway without a key. If that fails too, resumes get a labelled keyword score, questions come from a reviewed list, and interviews wait unscored until HR retries |
+| `GEMINI_API_KEY` | On Vercel the app tries AI Gateway, which needs a card on the Vercel account. If that fails too, resumes get a labelled keyword score, questions come from a reviewed list, and interviews wait unscored until HR retries |
 | `RESEND_API_KEY` | No email. HR copies the interview link from the candidate page |
 | QStash keys | Jobs run after the response in the same function, with three attempts. A daily sweep retries anything left over |
 

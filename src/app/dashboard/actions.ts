@@ -123,7 +123,10 @@ export const retryProcessing = async (id: string) =>
     const candidate = await visibleCandidate(user.id, workspace.id, id);
     await rateLimit("retry", user.id, 20, 3600);
     if (candidate.interviewId && candidate.completedAt) {
-      if (candidate.finalScore === null) await enqueue({ type: "interview.evaluate", id: candidate.interviewId });
+      if (candidate.finalScore !== null) return;
+      const interviewId = candidate.interviewId;
+      await asServer((tx) => tx.update(interviews).set({ attempts: 0 }).where(eq(interviews.id, interviewId)));
+      await enqueue({ type: "interview.evaluate", id: interviewId });
     } else if (candidate.status === "SCREENING" || (candidate.status === "NEEDS_REVIEW" && candidate.cvStoragePath)) {
       await asServer((tx) => tx.update(applications).set({ status: "SCREENING", attempts: 0, processingError: null }).where(and(eq(applications.id, candidate.id), eq(applications.status, candidate.status))));
       await enqueue({ type: "cv.screen", id: candidate.id });
