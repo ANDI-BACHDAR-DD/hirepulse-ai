@@ -58,10 +58,10 @@ export function LiveStatus({ id, status, finalScore }: { id: string; status: App
   const router = useRouter();
   const { data, dataUpdatedAt } = useQuery({
     queryKey: ["candidate-status", id, status],
-    queryFn: () => api<{ status: ApplicationStatus; finalScore: number | null }>(`/api/candidates/${id}/status`),
+    queryFn: () => api<{ status: ApplicationStatus; finalScore: number | null; stalled: boolean }>(`/api/candidates/${id}/status`),
     refetchInterval: (query) => (query.state.dataUpdateCount > 60 ? false : 3000),
   });
-  const changed = data !== undefined && (data.status !== status || data.finalScore !== finalScore);
+  const changed = data !== undefined && (data.status !== status || data.finalScore !== finalScore || data.stalled);
   useEffect(() => { if (changed) router.refresh(); }, [changed, router, dataUpdatedAt]);
   return <p className="flex items-center gap-2 text-muted" role="status"><LoaderCircle className="size-4 animate-spin" aria-hidden />{status === "SCREENING" ? "CV sedang dinilai. Halaman ini memperbarui diri." : "Jawaban wawancara sedang dinilai. Halaman ini memperbarui diri."}</p>;
 }
