@@ -20,7 +20,10 @@ export default function HomePage() {
     <>
       <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-5 sm:px-6">
         <Logo />
-        <Button asChild variant="ghost" className="-mr-4 sm:-mr-5"><Link href="/login">Masuk</Link></Button>
+        <nav aria-label="Utama" className="-mr-4 flex sm:-mr-5">
+          <Button asChild variant="ghost" className="px-4 sm:px-5"><a href="#tentang">Tentang</a></Button>
+          <Button asChild variant="ghost" className="px-4 sm:px-5"><Link href="/login">Masuk</Link></Button>
+        </nav>
       </header>
       <main>
         <section className="mx-auto grid max-w-6xl gap-x-16 gap-y-12 px-4 pt-8 pb-20 sm:px-6 lg:grid-cols-[1fr_1.15fr] lg:pt-16">
@@ -52,8 +55,26 @@ export default function HomePage() {
             <figcaption className="mt-4 text-muted">{sample.name}, dijawab dalam {seconds} detik</figcaption>
           </figure>
         </section>
+
+        <section id="tentang" className="scroll-mt-6 bg-mist">
+          <div className="mx-auto grid max-w-6xl gap-x-16 gap-y-8 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_1.4fr]">
+            <div>
+              <h2 className="text-lg text-muted">Tentang pembuat</h2>
+              <p className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">ANDI BACHDAR DD</p>
+              <p className="mt-2 text-lg text-muted">Back end developer, Yogyakarta</p>
+            </div>
+            <div className="space-y-4 text-lg leading-relaxed">
+              <p>Saya mahasiswa Magister Teknologi Informasi di Universitas Gadjah Mada. Sebelumnya saya membangun API dan basis data sebagai back end developer freelance di PT Stechoq Robotika Indonesia.</p>
+              <p>HirePulse adalah proyek portofolio saya. Fokusnya ada pada pemisahan data antar perusahaan, pekerjaan latar belakang yang aman diulang, dan AI yang hasilnya selalu bisa diperiksa manusia.</p>
+              <div className="flex flex-wrap gap-3 pt-2">
+                <Button asChild><a href="https://www.linkedin.com/in/andi-bachdar-dd-62084a380" target="_blank" rel="me noopener noreferrer">Profil LinkedIn</a></Button>
+                <Button asChild variant="outline"><a href="https://github.com/ANDI-BACHDAR-DD" target="_blank" rel="me noopener noreferrer">Profil GitHub</a></Button>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
-      <footer className="border-t">
+      <footer>
         <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-4 px-4 py-8 text-muted sm:px-6">
           <p>Proyek portofolio oleh Andi Bachdar DD</p>
           <a href="https://github.com/ANDI-BACHDAR-DD/hirepulse-ai" className="underline underline-offset-4">Kode sumber</a>

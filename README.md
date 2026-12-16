@@ -130,4 +130,4 @@ test               unit and integration tests
 
 ---
 
-Built by Andi Bachdar DD with Claude as a coding assistant. `docs/BELAJAR.md` is a study guide to the code, in Indonesian.
+Built by [ANDI BACHDAR DD](https://www.linkedin.com/in/andi-bachdar-dd-62084a380) with Claude as a coding assistant. `docs/BELAJAR.md` is a study guide to the code, in Indonesian.
