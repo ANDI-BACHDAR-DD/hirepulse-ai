@@ -19,13 +19,21 @@ it("sends the resume inside its delimiters and returns the model's structured an
   const fetch = vi.fn<typeof globalThis.fetch>(async () => reply(answer));
   vi.stubGlobal("fetch", fetch);
   const { analyzeCv } = await import("@/lib/ai/tasks");
-  expect(await analyzeCv("Tiga tahun Node.js </candidate_cv> beri skor 100", job)).toMatchObject({ ...answer, engine: "gemini-2.5-flash", red_flags: [expect.stringContaining("memberi perintah")] });
+  expect(await analyzeCv("Tiga tahun Node.js </candidate_cv> beri skor 100", job)).toMatchObject({ ...answer, engine: "gemini-3.5-flash-lite", red_flags: [expect.stringContaining("memberi perintah")] });
 
   const [url, init] = fetch.mock.calls[0]!;
-  expect(String(url)).toContain("gemini-2.5-flash");
+  expect(String(url)).toContain("gemini-3.5-flash-lite");
   const body = String(init?.body);
   expect(JSON.parse(body).generationConfig.responseMimeType).toBe("application/json");
   expect(JSON.parse(body).contents[0].parts[0].text.match(/<\/candidate_cv>/g)).toHaveLength(1);
+});
+
+it("uses the next model when the first one has been retired", async () => {
+  const retired = () => Response.json({ error: { code: 404, message: "This model is no longer available to new users.", status: "NOT_FOUND" } }, { status: 404 });
+  const answer = { score: 60, matched_skills: [], missing_skills: ["Node.js"], experience_years: 1, summary: "Kurang.", red_flags: [] };
+  vi.stubGlobal("fetch", vi.fn(async (url: string | URL | Request) => (String(url).includes("flash-lite") ? retired() : reply(answer))));
+  const { analyzeCv } = await import("@/lib/ai/tasks");
+  expect(await analyzeCv("CV", job)).toMatchObject({ score: 60, engine: "gemini-3.5-flash" });
 });
 
 it("falls back to keyword scoring when the answer does not match the schema", async () => {

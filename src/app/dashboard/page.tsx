@@ -3,6 +3,7 @@ import { CandidateTable } from "@/components/dashboard/candidate-table";
 import { ScoreStrip } from "@/components/score-strip";
 import { Button } from "@/components/ui/button";
 import { requireWorkspace } from "@/lib/auth";
+import { demoJobs } from "@/lib/demo/data";
 import { getMetrics, listCandidates, listJobs } from "@/lib/queries";
 
 export default async function OverviewPage() {
@@ -44,6 +45,20 @@ export default async function OverviewPage() {
           ))}
         </dl>
       </section>
+
+      {workspace.isDemo && (
+        <section className="grid gap-x-12 gap-y-5 rounded-2xl bg-mist p-6 lg:grid-cols-[1fr_auto] lg:items-center">
+          <div>
+            <h2 className="text-2xl font-semibold">Lihat AI bekerja</h2>
+            <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-lg">
+              <li>Kirim CV contoh ke lowongan Backend Engineer.</li>
+              <li>Buka Kandidat, lalu pilih Pelamar Contoh untuk membaca penilaian AI.</li>
+              <li>Buat tautan wawancara di halaman itu dan jawab pertanyaan dari AI.</li>
+            </ol>
+          </div>
+          <Button asChild size="lg"><Link href={`/jobs/${workspace.slug}/${demoJobs[0]!.slug}`}>Kirim CV contoh</Link></Button>
+        </section>
+      )}
 
       <section className="space-y-5">
         <div>

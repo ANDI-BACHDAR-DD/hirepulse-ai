@@ -8,8 +8,8 @@ import { DEMO_SLUG } from "@/lib/demo/reset";
 
 const steps = [
   ["Kandidat melamar", "Cukup nama, email, dan PDF. File langsung masuk penyimpanan privat, tidak lewat email siapa pun."],
-  ["CV dibaca", "AI membandingkan CV dengan keahlian yang kamu minta, lalu menulis alasan di balik skornya."],
-  ["Wawancara tertulis", "Kandidat di atas batas menerima tautan pribadi. Lima pertanyaan, tiga menit per jawaban, disusun dari CV mereka."],
+  ["AI membaca CV", "Gemini membandingkan CV dengan keahlian yang kamu minta, lalu menulis alasan di balik skornya."],
+  ["AI mewawancarai", "Kandidat di atas batas menerima tautan pribadi. AI menyusun lima pertanyaan dari CV mereka, lalu menilai jawabannya."],
   ["HR memutuskan", "Transkrip, skor, dan catatan integritas ada di satu halaman. Tidak ada kandidat yang ditolak otomatis."],
 ] as const;
 

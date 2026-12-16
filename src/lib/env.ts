@@ -12,7 +12,8 @@ const schema = z.object({
   // Optional services. Without them the app still runs, with the fallback described in the README.
   GEMINI_API_KEY: optional,
   AI_GATEWAY_API_KEY: optional,
-  AI_MODEL: z.string().trim().min(1).default("gemini-2.5-flash"),
+  // Tried from left to right, so a retired or busy model does not take the feature down.
+  AI_MODEL: z.string().default("gemini-3.5-flash-lite,gemini-3.5-flash").transform((s) => s.split(",").map((m) => m.trim()).filter(Boolean)),
   RESEND_API_KEY: optional,
   EMAIL_FROM: optional,
   QSTASH_TOKEN: optional,
